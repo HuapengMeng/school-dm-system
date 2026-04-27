@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, useRef, useState } from "react";
+import { Suspense, useEffect, useMemo, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { onAuthStateChanged } from "firebase/auth";
 import {
@@ -52,7 +52,7 @@ type TypingUser = {
   preview: string;
 };
 
-export default function MessagesPage() {
+function MessagesPageContent() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const groupIdFromUrl = searchParams.get("groupId");
@@ -721,3 +721,11 @@ const typingAvatarFallback: React.CSSProperties = {
   fontSize: "11px",
   fontWeight: 900,
 };
+
+export default function MessagesPage() {
+  return (
+    <Suspense fallback={<div style={{ padding: 40 }}>Loading messages...</div>}>
+      <MessagesPageContent />
+    </Suspense>
+  );
+}
