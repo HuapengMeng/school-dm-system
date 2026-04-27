@@ -137,7 +137,6 @@ export default function GroupSettingsPage() {
   }, [groupId, router]);
 
   const isTeacherOwner = !!group && currentUser === group.teacherEmail;
-
   const currentMembers = group?.members || [];
 
   const memberStudents = useMemo(() => {
@@ -320,9 +319,7 @@ export default function GroupSettingsPage() {
   const deleteGroup = async () => {
     if (!group || !isTeacherOwner) return;
 
-    const typed = prompt(
-      `Type DELETE to permanently delete "${group.name}".`
-    );
+    const typed = prompt(`Type DELETE to permanently delete "${group.name}".`);
 
     if (typed !== "DELETE") return;
 
@@ -444,7 +441,7 @@ export default function GroupSettingsPage() {
               style={inputStyle}
             />
 
-            <PrimaryButton disabled={savingDetails} onClick={saveGroupDetails}>
+            <PrimaryButton onClick={saveGroupDetails}>
               {savingDetails ? "Saving..." : "Save Details"}
             </PrimaryButton>
           </Card>
@@ -480,12 +477,12 @@ export default function GroupSettingsPage() {
                   key={student.email}
                   student={student}
                   action={
-                    <SecondaryButton
+                    <ActionButton
                       disabled={updatingMembers}
                       onClick={() => removeStudent(student.email)}
                     >
                       Remove
-                    </SecondaryButton>
+                    </ActionButton>
                   }
                 />
               ))
@@ -502,12 +499,12 @@ export default function GroupSettingsPage() {
                 </p>
               </div>
 
-              <SecondaryButton
+              <ActionButton
                 disabled={updatingMembers || availableStudents.length === 0}
                 onClick={addAllFilteredStudents}
               >
                 Add All Filtered
-              </SecondaryButton>
+              </ActionButton>
             </div>
 
             <label style={labelStyle}>Filter Students</label>
@@ -541,12 +538,13 @@ export default function GroupSettingsPage() {
                   key={student.email}
                   student={student}
                   action={
-                    <PrimaryButton
+                    <ActionButton
                       disabled={updatingMembers}
+                      primary
                       onClick={() => addStudent(student.email)}
                     >
                       Add
-                    </PrimaryButton>
+                    </ActionButton>
                   }
                 />
               ))
@@ -640,7 +638,6 @@ function StudentRow({
     <div style={memberRowStyle}>
       <div style={{ minWidth: 0 }}>
         <strong>{student.name || student.email}</strong>
-
         <div style={smallMuted}>{student.email}</div>
 
         {tags.length > 0 && (
@@ -660,6 +657,37 @@ function StudentRow({
 
       {action}
     </div>
+  );
+}
+
+function ActionButton({
+  children,
+  onClick,
+  disabled = false,
+  primary = false,
+}: {
+  children: React.ReactNode;
+  onClick: () => void;
+  disabled?: boolean;
+  primary?: boolean;
+}) {
+  return (
+    <button
+      disabled={disabled}
+      onClick={onClick}
+      style={{
+        padding: "10px 14px",
+        borderRadius: "12px",
+        border: primary ? "none" : "1px solid #e2e8f0",
+        background: primary ? "#2563eb" : "white",
+        color: primary ? "white" : "#0f172a",
+        cursor: disabled ? "not-allowed" : "pointer",
+        fontWeight: 800,
+        opacity: disabled ? 0.6 : 1,
+      }}
+    >
+      {children}
+    </button>
   );
 }
 
